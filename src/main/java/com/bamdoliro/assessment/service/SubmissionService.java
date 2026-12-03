@@ -7,12 +7,7 @@ import com.bamdoliro.assessment.domain.ApplicationStatus;
 import com.bamdoliro.assessment.repository.InMemoryApplicationRepository;
 import com.bamdoliro.assessment.storage.PhotoStorage;
 
-import java.util.logging.Level;
-import java.util.logging.Logger;
-
 public class SubmissionService {
-
-    private static final Logger log = Logger.getLogger(SubmissionService.class.getName());
 
     private final InMemoryApplicationRepository repository;
     private final PhotoStorage photoStorage;
@@ -35,16 +30,11 @@ public class SubmissionService {
             throw new BusinessException(ErrorCode.ALREADY_SUBMITTED);
         }
 
-        try {
-            validateRequired(application);
-            String number = numberIssuer.issue(application.getTrack());
-            application.markSubmitted(number);
-            repository.save(application);
-            return new SubmitResult(application.getId(), number);
-        } catch (Exception e) {
-            log.log(Level.WARNING, "원서 제출 중 오류가 발생했습니다. id=" + applicationId, e);
-            return new SubmitResult(application.getId(), null);
-        }
+        validateRequired(application);
+        String number = numberIssuer.issue(application.getTrack());
+        application.markSubmitted(number);
+        repository.save(application);
+        return new SubmitResult(application.getId(), number);
     }
 
     private void validateRequired(Application application) {
