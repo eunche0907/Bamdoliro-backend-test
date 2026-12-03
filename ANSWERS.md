@@ -14,11 +14,18 @@
 
 ### 문제 1. 상태 전이
 
-원인:
+원인: `Application.update`가 현재 상태를 확인하지 않아 제출된 원서도 수정할 수 있었습니다.
+또한 `Application.changeStatus`는 `ApplicationStatus.canTransitionTo`를 사용하지 않고 상태를 바로 바꿨습니다.
+상태 전이 표에도 종료 상태인 `REJECTED`에서 `SUBMITTED`로 이동할 수 있도록 잘못 정의되어 있었습니다.
 
-수정:
+수정: `Application.update`에서 상태가 `DRAFT`가 아니면 `NOT_EDITABLE`을 던지도록 했습니다.
+`Application.changeStatus`에서는 현재 상태가 다음 상태로 이동할 수 있는지 검사하고,
+허용되지 않은 경우 `INVALID_STATUS_TRANSITION`을 던지도록 했습니다.
+`REJECTED`와 `FINAL_PASSED`는 이동 가능한 다음 상태가 없도록 전이 표를 수정했습니다.
 
-대안:
+대안: `ApplicationService`의 `update`와 `changeStatus`에서 각각 검증할 수도 있습니다.
+하지만 다른 서비스나 코드가 `Application`을 직접 변경하면 규칙을 빠뜨릴 수 있으므로,
+원서 객체가 자신의 수정 및 상태 전이 규칙을 항상 지키도록 도메인 객체 안에 검증을 두었습니다.
 
 ### 문제 2. 제출 실패가 성공처럼 보임
 

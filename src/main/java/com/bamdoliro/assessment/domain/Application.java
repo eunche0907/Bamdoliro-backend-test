@@ -36,11 +36,17 @@ public class Application {
     }
 
     public void update(Track track, String photoKey) {
+        if (status != ApplicationStatus.DRAFT) {
+            throw new BusinessException(ErrorCode.NOT_EDITABLE);
+        }
         this.track = track;
         this.photoKey = photoKey;
     }
 
     public void changeStatus(ApplicationStatus next) {
+        if (!status.canTransitionTo(next)) {
+            throw new BusinessException(ErrorCode.INVALID_STATUS_TRANSITION);
+        }
         this.status = next;
     }
 
