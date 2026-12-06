@@ -1,5 +1,7 @@
 package com.bamdoliro.assessment.problems;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 public class SelectionAlgorithm {
@@ -12,6 +14,49 @@ public class SelectionAlgorithm {
      * @param otherRegionLimit 부산 외 지역 지원자를 합격시킬 수 있는 최대 인원
      */
     public static SelectionResult select(List<Candidate> candidates, int quota, int otherRegionLimit) {
-        throw new UnsupportedOperationException("TODO");
+        List<Candidate> sortedCandidates = new ArrayList<>(candidates);
+        sortedCandidates.sort(
+                Comparator.comparingDouble(Candidate::score)
+                        .reversed()
+                        .thenComparing(Candidate::applicantNumber)
+        );
+
+        List<Candidate> passed = new ArrayList<>();
+        List<Candidate> failed = new ArrayList<>();
+
+        if (sortedCandidates.isEmpty()) {
+            return new SelectionResult(passed, failed);
+        }
+
+        if (quota <= 0) {
+            failed.addAll(sortedCandidates);
+            return new SelectionResult(passed, failed);
+        }
+
+        int cutoffIndex = Math.min(quota, sortedCandidates.size()) - 1;
+        double cutoffScore = sortedCandidates.get(cutoffIndex).score();
+        int remainingQuota = quota;
+        int remainingOtherRegionLimit = otherRegionLimit;
+
+        for (Candidate candidate : sortedCandidates) {
+            if (remainingQuota > 0) {
+                if (candidate.busan()) {
+                    passed.add(candidate);
+                    remainingQuota--;
+                } else if (remainingOtherRegionLimit > 0) {
+                    passed.add(candidate);
+                    remainingQuota--;
+                    remainingOtherRegionLimit--;
+                } else {
+                    failed.add(candidate);
+                }
+            } else if (Double.compare(candidate.score(), cutoffScore) == 0) {
+                passed.add(candidate);
+            } else {
+                failed.add(candidate);
+            }
+        }
+
+        return new SelectionResult(passed, failed);
     }
 }

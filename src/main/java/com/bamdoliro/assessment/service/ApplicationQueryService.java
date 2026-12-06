@@ -1,5 +1,6 @@
 package com.bamdoliro.assessment.service;
 
+import com.bamdoliro.assessment.domain.Applicant;
 import com.bamdoliro.assessment.domain.Application;
 import com.bamdoliro.assessment.domain.ApplicationStatus;
 import com.bamdoliro.assessment.domain.Track;
@@ -8,7 +9,9 @@ import com.bamdoliro.assessment.repository.InMemoryApplicationRepository;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class ApplicationQueryService {
 
@@ -35,10 +38,17 @@ public class ApplicationQueryService {
                 .toList();
 
         List<ApplicationSummary> result = new ArrayList<>();
+        List<Long> applicantIds = applications.stream()
+                .map(Application::getApplicantId)
+                .toList();
+
+        Map<Long, String> applicantNamesById = new HashMap<>();
+        for (Applicant applicant : applicantRepository.findAllByIds(applicantIds)) {
+            applicantNamesById.put(applicant.id(), applicant.name());
+        }
+
         for (Application application : applications) {
-            String name = applicantRepository.findById(application.getApplicantId())
-                    .map(a -> a.name())
-                    .orElse("(알 수 없음)");
+            String name = applicantNamesById.getOrDefault(application.getApplicantId(), "(알 수 없음)");
             result.add(new ApplicationSummary(application.getId(), name, application.getTrack(), application.getStatus()));
         }
         return result;

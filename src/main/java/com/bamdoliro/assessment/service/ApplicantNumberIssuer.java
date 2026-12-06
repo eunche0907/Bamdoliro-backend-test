@@ -10,10 +10,8 @@ public class ApplicantNumberIssuer {
     private final ConcurrentHashMap<Track, Integer> counters = new ConcurrentHashMap<>();
 
     public String issue(Track track) {
-        int current = counters.getOrDefault(track, 0);
         simulateSequenceStoreLatency();
-        int next = current + 1;
-        counters.put(track, next);
+        int next = counters.merge(track, 1, Integer::sum);
         return track.getCode() + String.format("%04d", next);
     }
 
